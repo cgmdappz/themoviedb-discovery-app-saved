@@ -114,6 +114,10 @@ Dans Storybook, `Dashboard/Film au plus faible ROI` présente les états ROI né
 
 Dans Storybook, `Dashboard/Genres représentés` présente les états nominal, zéro genre, nombre inconnu, chargement et erreur. `RepresentedGenresWidget` reçoit `state` : `loading`, `error`, `empty` pour un nombre inconnu, ou `success` avec `count`, un nombre entier non négatif de genres distincts fourni par la source. Zéro est une valeur connue ; le composant ne compte pas les associations film-genre.
 
+### Widget « Genre dominant »
+
+Dans Storybook, `Dashboard/Genre dominant` présente les états nominal (Drame, 322 films), nom long, chargement, absence de genre connu et erreur. Le composant `DominantGenreWidget` reçoit la propriété `state` : `loading`, `error`, `empty` ou `success` avec `genre` (nom du genre) et `count` (nombre de films distincts). Le genre et le nombre sont calculés par la source des données ; le composant affiche le résultat fourni, sans recompter les films multigenres.
+
 ## API locale
 
 | Méthode | Route                         | Description                                                       |
