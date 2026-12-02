@@ -130,7 +130,7 @@ Dans Storybook, `Dashboard/Genre à la meilleure note pondérée` présente les 
 
 ## Page du tableau de bord
 
-La page `/dashboard` ([MovieDashboardPage](src/front-end/pages/MovieDashboardPage/MovieDashboardPage.tsx)) intègre les 12 widgets, répartis en quatre groupes : Catalogue, Films remarquables, Genres et Pays. Chaque widget charge sa propre ressource `/api/dashboard/*` et gère ses états (chargement, erreur, absence de résultat) : un widget lent ou en erreur n'affecte pas les autres. Les widgets n'ont pas d'interaction entre eux. Les films s'ajoutent avec `import-movies` (section suivante). Les widgets de genres et de pays restent vides tant que les associations film-genre et film-pays (`movie_genres`, `production_countries`) ne sont pas alimentées : aucune commande ne le fait encore.
+La page `/dashboard` ([MovieDashboardPage](src/front-end/pages/MovieDashboardPage/MovieDashboardPage.tsx)) intègre les 12 widgets, répartis en quatre groupes : Catalogue, Films remarquables, Genres et Pays. Chaque widget charge sa propre ressource `/api/dashboard/*` et gère ses états (chargement, erreur, absence de résultat) : un widget lent ou en erreur n'affecte pas les autres. Les widgets n'ont pas d'interaction entre eux. Les films s'ajoutent avec `import-movies` (section suivante). Les genres et les pays des films s'ajoutent ensuite avec `npm run import:relations` : le script lit les films en base, interroge TMDB (`/movie/{id}`, clé dans `TMDB_ACCESS_TOKEN`) et remplit `genres`, `countries`, `movie_genres` et `production_countries`. Il peut être relancé sans doublon. Sans cette étape, les widgets de genres et de pays restent vides.
 
 ## Import des films depuis un fichier CSV
 

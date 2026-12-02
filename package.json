@@ -27,6 +27,7 @@
     "test:verbose": "vitest run --reporter verbose",
     "prepare": "husky",
     "maj": "npx npm-check -u",
+    "import:relations": "node --env-file=.env scripts/import-movie-relations.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
