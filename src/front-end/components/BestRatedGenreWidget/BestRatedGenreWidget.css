@@ -1,0 +1,72 @@
+.best-rated-genre-widget {
+  min-width: 0;
+  min-height: 190px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 8px 18px rgb(41 69 99 / 9%);
+}
+
+.best-rated-genre-eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.best-rated-genre-widget h2 {
+  margin: 0;
+  color: var(--heading);
+  font-size: 1.25rem;
+}
+
+.best-rated-genre-description {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.best-rated-genre-content {
+  display: flex;
+  min-height: 92px;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.best-rated-genre-content p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.best-rated-genre-value {
+  min-width: 0;
+}
+
+.best-rated-genre-name {
+  overflow-wrap: anywhere;
+  color: var(--heading);
+  font-weight: 700;
+}
+
+.best-rated-genre-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.best-rated-genre-rating strong {
+  color: var(--heading);
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .best-rated-genre-widget {
+    min-height: 170px;
+    padding: 20px;
+  }
+}
