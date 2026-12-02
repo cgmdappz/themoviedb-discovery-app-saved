@@ -122,6 +122,12 @@ Dans Storybook, `Dashboard/Genre dominant` présente les états nominal (Drame, 
 
 Dans Storybook, `Dashboard/Genre le mieux noté` présente les états nominal (Animation, 7,41 / 10), nom long, aucun genre noté, chargement et erreur. Le composant `BestRatedGenreWidget` reçoit la propriété `state` : `loading`, `error`, `empty` ou `success` avec `genre` (nom du genre) et `rating` (note moyenne sur 10). Pour `success`, fournir la moyenne simple, non pondérée, des notes valides du genre, distincte de la note pondérée ; le composant l'affiche avec deux décimales et l'échelle / 10. Utiliser `empty` lorsqu'aucun genre n'a de note valide : un genre sans note n'est jamais affiché comme noté zéro, alors qu'une moyenne de zéro calculée reste une valeur connue.
 
+### Widget « Meilleure note pondérée »
+
+Dans Storybook, `Dashboard/Genre à la meilleure note pondérée` présente les états nominal (Animation, 7,68 / 10), aucun résultat, chargement et erreur. Le composant `BestWeightedRatedGenreWidget` reçoit la propriété `state` : `loading`, `error`, `empty` (aucun genre n'a de résultat) ou `success` avec `genre` (nom du genre) et `rating` (note pondérée sur 10, affichée avec deux décimales). Le composant n'applique aucune pondération : il affiche la valeur calculée par la source, distincte de la moyenne simple du widget « Meilleure note ».
+
+**Formule de pondération : à valider.** La formule, ses paramètres (par exemple un seuil minimal de votes ou une moyenne de référence) et les règles d'éligibilité des genres ne sont pas encore définis et ne doivent pas être déduits de la maquette. Ils doivent être validés avec le métier, puis consignés dans cette section avant toute intégration avec de vraies données.
+
 ## API locale
 
 | Méthode | Route                         | Description                                                       |
