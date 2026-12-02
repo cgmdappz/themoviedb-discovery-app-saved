@@ -132,6 +132,26 @@ Dans Storybook, `Dashboard/Genre à la meilleure note pondérée` présente les 
 
 La page `/dashboard` ([MovieDashboardPage](src/front-end/pages/MovieDashboardPage/MovieDashboardPage.tsx)) intègre les 12 widgets, répartis en quatre groupes : Catalogue, Films remarquables, Genres et Pays. Chaque widget charge sa propre ressource `/api/dashboard/*` et gère ses états (chargement, erreur, absence de résultat) : un widget lent ou en erreur n'affecte pas les autres. Les widgets n'ont pas d'interaction entre eux.
 
+## Import des films depuis un fichier CSV
+
+La commande `import-movies` insère ou actualise les films à partir d'un CSV.
+Les colonnes obligatoires sont `id`, `title`, `original_title`,
+`original_language`, `overview`, `release_date`, `popularity`, `vote_average`,
+`vote_count`, `poster_path`, `backdrop_path`, `runtime_minutes`, `budget`,
+`revenue` et `collected_at`. L'ordre des colonnes est libre et les champs
+facultatifs peuvent rester vides. Les valeurs vides sont importées comme
+inconnues ; une durée, un budget ou une recette égaux à zéro sont également
+considérés comme inconnus. `release_year` est généré par SQLite.
+
+Un exemple est disponible dans [data/movies.csv](data/movies.csv).
+
+```sh
+npx tsx src/back-end/backend-cli.ts import-movies ./data/movies.csv
+npx tsx src/back-end/backend-cli.ts import-movies ./data/movies.csv --path ./data/custom-movies.sqlite
+```
+
+Le fichier est validé avant l'ouverture de la base et l'import est transactionnel.
+
 ## API locale
 
 | Méthode | Route                         | Description                                                       |
