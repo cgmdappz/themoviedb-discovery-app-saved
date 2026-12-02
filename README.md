@@ -42,7 +42,7 @@ Les paramètres par défaut sont la langue `fr-FR`, la région `FR` et la premi�
 
 4. Ouvrez [http://localhost:5173](http://localhost:5173).
 
-Le serveur Express écoute sur le port `3000`. Vite sert l'interface sur le port `5173` et transmet les requêtes `/api` au serveur Express.
+Le serveur Express écoute sur le port `3000` : c'est uniquement l'API, sans interface. Vite sert l'interface sur le port `5173` (`strictPort`, il échoue plutôt que de changer de port) et transmet les requêtes `/api` au serveur Express. Dans un Codespace ou un dev container, le port 5173 est ouvert automatiquement dans le navigateur et le port 3000 reste silencieux.
 Le serveur utilise les variables `HTTP_PROXY`, `HTTPS_PROXY` et `NO_PROXY` si
 elles sont définies, pour permettre l'accès à TMDB derrière un proxy réseau.
 

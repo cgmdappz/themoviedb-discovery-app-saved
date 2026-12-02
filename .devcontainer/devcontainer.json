@@ -1,5 +1,10 @@
 {
   "name": "themoviedb-discovery-app",
+  "forwardPorts": [5173, 3000],
+  "portsAttributes": {
+    "5173": { "label": "Site (Vite)", "onAutoForward": "openBrowser" },
+    "3000": { "label": "API Express", "onAutoForward": "silent" }
+  },
   "customizations": {
     "vscode": {
       "extensions": ["qwtel.sqlite-viewer", "vitest.explorer"]
