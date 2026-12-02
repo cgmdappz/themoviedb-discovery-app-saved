@@ -1,10 +1,11 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_DATABASE_PATH, initializeSchema } from './database/schema.ts';
 import { MovieRepository } from './database/movie-repository.ts';
+import { parseMoviesCsv } from './database/movies-csv.ts';
 import { createCli } from './backend-cli.ts';
 
 const HEADER =
@@ -47,6 +48,10 @@ describe('backend-cli import-movies', () => {
     const directory = mkdtempSync(join(tmpdir(), 'movies-csv-cli-'));
     const databasePath = join(directory, 'movies.sqlite');
     const logger = vi.spyOn(console, 'log').mockImplementation(() => {});
+    // The sample dataset grows over time, so compare with its own content.
+    const expectedCount = parseMoviesCsv(
+      readFileSync(resolve('data/movies.csv'), 'utf8'),
+    ).length;
 
     try {
       await createCli().parseAsync(
@@ -56,12 +61,14 @@ describe('backend-cli import-movies', () => {
 
       const database = new DatabaseSync(databasePath);
       try {
-        expect(new MovieRepository(database).findAll()).toHaveLength(2);
+        expect(new MovieRepository(database).findAll()).toHaveLength(
+          expectedCount,
+        );
       } finally {
         database.close();
       }
       expect(logger).toHaveBeenCalledWith(
-        `Imported 2 movies into ${databasePath}`,
+        `Imported ${expectedCount} movies into ${databasePath}`,
       );
     } finally {
       logger.mockRestore();

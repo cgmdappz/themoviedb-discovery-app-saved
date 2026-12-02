@@ -12,6 +12,17 @@ export interface DashboardRoute {
 
 const POSTER_BASE_URL = 'https://image.tmdb.org/t/p/w342';
 
+const regionNames = new Intl.DisplayNames(['fr'], { type: 'region' });
+
+// TMDB details give English country names; prefer the French one when the code is valid.
+function countryName(code: string, storedName: string): string {
+  try {
+    return regionNames.of(code)!;
+  } catch {
+    return storedName;
+  }
+}
+
 // A rating is valid when at least one vote backs it; TMDB reports 0 for unrated movies.
 const VALID_RATING = 'vote_average IS NOT NULL AND vote_count > 0';
 const VALID_ROI = 'budget > 0 AND revenue >= 0';
@@ -172,11 +183,17 @@ export const dashboardRoutes: DashboardRoute[] = [
     query: (database) => {
       const row = getRow(
         database,
-        `SELECT c.name AS name, COUNT(*) AS count
+        `SELECT c.code AS code, c.name AS name, COUNT(*) AS count
          FROM countries c JOIN production_countries pc ON pc.country_code = c.code
          GROUP BY c.code ORDER BY count DESC, c.name LIMIT 1`,
       );
-      return { country: row ? { name: row.name, count: row.count } : null };
+      if (!row) return { country: null };
+      return {
+        country: {
+          name: countryName(String(row.code), String(row.name)),
+          count: row.count,
+        },
+      };
     },
   },
 ];

@@ -18,20 +18,27 @@ export function useDashboardResource<State>(
   });
 
   useEffect(() => {
+    // Ignore responses that arrive after the page was left or the URL changed.
+    let cancelled = false;
     const load = async () => {
       try {
         const response = await fetch(url);
         if (!response.ok) {
           throw new Error(`Request failed with status ${response.status}`);
         }
-        setState(parse(await response.json()));
+        const parsed = parse(await response.json());
+        if (!cancelled) setState(parsed);
       } catch (error) {
+        if (cancelled) return;
         console.error(`Error fetching ${url}:`, error);
         setState({ status: 'error' });
       }
     };
 
     void load();
+    return () => {
+      cancelled = true;
+    };
   }, [url, parse]);
 
   return state;
