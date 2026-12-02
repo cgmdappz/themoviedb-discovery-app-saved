@@ -4,6 +4,7 @@
   z-index: 10;
   background: linear-gradient(90deg, #0f3555, #1f6f88);
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 14px rgb(15 53 85 / 22%);
 }
 
 .app-nav-shell {
@@ -50,6 +51,11 @@
 
 .app-nav-link:hover {
   background: rgba(255, 255, 255, 0.16);
+}
+
+.app-nav-link:focus-visible {
+  outline: 3px solid #ffe07d;
+  outline-offset: 2px;
 }
 
 .app-nav-link-active {

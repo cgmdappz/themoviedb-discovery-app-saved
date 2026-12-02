@@ -392,6 +392,20 @@ describe('dashboard statistics routes', () => {
     expect(readRoute(createDatabase(), route)).toEqual(empty);
   });
 
+  it('falls back to the stored country name when the code is not a valid region', () => {
+    const database = createDatabase();
+    database.exec(`
+      INSERT INTO countries (code, name) VALUES ('not a code', 'Unknownland');
+      INSERT INTO movies (id, title, original_title, original_language, overview, collected_at)
+        VALUES (1, 'A', 'A', 'en', '', '2026-11-17');
+      INSERT INTO production_countries (movie_id, country_code) VALUES (1, 'not a code');
+    `);
+
+    expect(readRoute(database, 'countries/most-represented')).toEqual({
+      country: { name: 'Unknownland', count: 1 },
+    });
+  });
+
   it('excludes movies without a known positive budget from ROI results', () => {
     const database = createDatabase();
     insertMovie(database, {

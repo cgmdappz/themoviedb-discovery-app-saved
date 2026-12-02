@@ -289,6 +289,44 @@ describe('MovieDashboardPage widget independence', () => {
     expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
   });
 
+  it('ignores responses that arrive after the page was left', async () => {
+    // Arrange: one request succeeds and another fails, both only after unmounting.
+    let resolveGenre: (value: unknown) => void = () => {};
+    let rejectCount: (reason: Error) => void = () => {};
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url === '/api/dashboard/genres/dominant') {
+          return new Promise((resolve) => {
+            resolveGenre = resolve;
+          });
+        }
+        if (url === '/api/dashboard/movies/count') {
+          return new Promise((_resolve, reject) => {
+            rejectCount = reject;
+          });
+        }
+        return new Promise(() => {});
+      }),
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    // Act: leave the page, then let both requests settle.
+    const { unmount } = renderPage();
+    unmount();
+    resolveGenre({
+      ok: true,
+      json: vi
+        .fn()
+        .mockResolvedValue(nominalPayloads['/api/dashboard/genres/dominant']),
+    });
+    rejectCount(new Error('Network failed'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    // Assert: nothing is logged for the unmounted page.
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
   it.each([
     [
       'Films en base',

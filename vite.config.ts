@@ -9,6 +9,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Fail instead of silently moving to another port when 5173 is taken.
+    strictPort: true,
     proxy: {
       '/api': 'http://localhost:3000',
     },

@@ -21,7 +21,7 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:client": "vite",
+    "dev:client": "vite --open",
     "dev:server": "node --use-env-proxy --watch --import tsx src/back-end/index.ts",
     "test": "vitest run --coverage",
     "test:verbose": "vitest run --reporter verbose",
