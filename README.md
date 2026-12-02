@@ -118,6 +118,10 @@ Dans Storybook, `Dashboard/Genres représentés` présente les états nominal, z
 
 Dans Storybook, `Dashboard/Genre dominant` présente les états nominal (Drame, 322 films), nom long, chargement, absence de genre connu et erreur. Le composant `DominantGenreWidget` reçoit la propriété `state` : `loading`, `error`, `empty` ou `success` avec `genre` (nom du genre) et `count` (nombre de films distincts). Le genre et le nombre sont calculés par la source des données ; le composant affiche le résultat fourni, sans recompter les films multigenres.
 
+### Widget « Meilleure note »
+
+Dans Storybook, `Dashboard/Genre le mieux noté` présente les états nominal (Animation, 7,41 / 10), nom long, aucun genre noté, chargement et erreur. Le composant `BestRatedGenreWidget` reçoit la propriété `state` : `loading`, `error`, `empty` ou `success` avec `genre` (nom du genre) et `rating` (note moyenne sur 10). Pour `success`, fournir la moyenne simple, non pondérée, des notes valides du genre, distincte de la note pondérée ; le composant l'affiche avec deux décimales et l'échelle / 10. Utiliser `empty` lorsqu'aucun genre n'a de note valide : un genre sans note n'est jamais affiché comme noté zéro, alors qu'une moyenne de zéro calculée reste une valeur connue.
+
 ## API locale
 
 | Méthode | Route                         | Description                                                       |
