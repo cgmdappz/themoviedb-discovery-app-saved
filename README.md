@@ -104,7 +104,7 @@ Dans Storybook, `Dashboard/Film le plus populaire` présente les états nominal,
 
 Dans Storybook, `Dashboard/Film au meilleur ROI` présente les états nominal, affiche absente, ROI inconnu, chargement, absence de film éligible et erreur. `BestRoiMovieWidget` reçoit `state` : `loading`, `error`, `empty` ou `success` avec `movie` contenant `title`, `year` (ou `null`), `posterUrl` (ou `null`) et `roi` (pourcentage déjà calculé ou `null`). Le composant affiche le résultat à deux décimales ; il ne calcule pas le ROI et ne classe pas les films.
 
-La règle validée pour une future source de données réelles est `ROI = (recettes - budget) / budget × 100`. Un film est éligible si son budget est connu et strictement positif et si ses recettes sont connues et supérieures ou égales à zéro. Un budget nul ou inconnu, ou des recettes inconnues ou négatives, excluent le film. Cette règle n'est pas encore implémentée ni reliée aux données réelles.
+La règle validée pour une future source de données réelles est `ROI = (recettes - budget) / budget × 100`. Un film est éligible si son budget est connu et strictement positif et si ses recettes sont connues et supérieures ou égales à zéro. Un budget nul ou inconnu, ou des recettes inconnues ou négatives, excluent le film. Cette règle est implémentée côté API (`/api/dashboard/movies/best-roi` et `lowest-roi`).
 
 ### Widget « Film au plus faible ROI »
 
@@ -126,7 +126,11 @@ Dans Storybook, `Dashboard/Genre le mieux noté` présente les états nominal (A
 
 Dans Storybook, `Dashboard/Genre à la meilleure note pondérée` présente les états nominal (Animation, 7,68 / 10), aucun résultat, chargement et erreur. Le composant `BestWeightedRatedGenreWidget` reçoit la propriété `state` : `loading`, `error`, `empty` (aucun genre n'a de résultat) ou `success` avec `genre` (nom du genre) et `rating` (note pondérée sur 10, affichée avec deux décimales). Le composant n'applique aucune pondération : il affiche la valeur calculée par la source, distincte de la moyenne simple du widget « Meilleure note ».
 
-**Formule de pondération : à valider.** La formule, ses paramètres (par exemple un seuil minimal de votes ou une moyenne de référence) et les règles d'éligibilité des genres ne sont pas encore définis et ne doivent pas être déduits de la maquette. Ils doivent être validés avec le métier, puis consignés dans cette section avant toute intégration avec de vraies données.
+**Formule de pondération validée.** La note pondérée d'un genre est la moyenne des `vote_average` de ses films pondérée par leur `vote_count` : `Σ(vote_average × vote_count) / Σ(vote_count)`. Seuls les films avec une note connue et au moins un vote (`vote_count > 0`) sont pris en compte ; un genre sans film éligible n'est pas classé. Aucun seuil minimal de votes ni moyenne de référence n'est appliqué. En cas d'égalité, le genre est départagé par ordre alphabétique. Cette formule est implémentée côté API (`/api/dashboard/genres/best-weighted-rated`), jamais dans le composant.
+
+## Page du tableau de bord
+
+La page `/dashboard` ([MovieDashboardPage](src/front-end/pages/MovieDashboardPage/MovieDashboardPage.tsx)) intègre les 12 widgets, répartis en quatre groupes : Catalogue, Films remarquables, Genres et Pays. Chaque widget charge sa propre ressource `/api/dashboard/*` et gère ses états (chargement, erreur, absence de résultat) : un widget lent ou en erreur n'affecte pas les autres. Les widgets n'ont pas d'interaction entre eux.
 
 ## API locale
 
@@ -134,8 +138,25 @@ Dans Storybook, `Dashboard/Genre à la meilleure note pondérée` présente les 
 | ------- | ----------------------------- | ----------------------------------------------------------------- |
 | `GET`   | `/api/health`                 | Vérifie que le serveur répond.                                    |
 | `GET`   | `/api/dashboard/movies/count` | Renvoie le nombre de films enregistrés dans la base SQLite.       |
+| `GET`   | `/api/dashboard/*`            | Statistiques du tableau de bord (voir ci-dessous).                |
 | `GET`   | `/api/movies/popular`         | Renvoie les films populaires.                                     |
 | `GET`   | `/api/movies/:id`             | Renvoie les détails du film correspondant à son identifiant TMDB. |
+
+Routes `/api/dashboard/*`, calculées par SQL sur la base SQLite. Une note est valide si `vote_average` est connu et `vote_count > 0` ; un résultat absent est renvoyé explicitement (`null`) et non comme zéro.
+
+| Route                                  | Réponse                                                                                  |
+| -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `movies/count`                         | `{ count }`                                                                              |
+| `movies/average-runtime`               | `{ minutes }` : durée moyenne des durées connues, ou `null`                              |
+| `movies/average-rating`                | `{ rating }` : moyenne simple des notes valides, ou `null`                               |
+| `movies/top-rated`                     | `{ movie }` avec `title`, `year`, `posterUrl`, `rating`, ou `null`                       |
+| `movies/most-popular`                  | `{ movie }` avec `title`, `year`, `posterUrl`, `popularity`, ou `null`                   |
+| `movies/best-roi`, `movies/lowest-roi` | `{ movie }` avec `title`, `year`, `posterUrl`, `roi` (règle de ROI ci-dessus), ou `null` |
+| `genres/count`                         | `{ count }` : genres distincts associés à au moins un film                               |
+| `genres/dominant`                      | `{ genre: { name, count } }` ou `null`                                                   |
+| `genres/best-rated`                    | `{ genre: { name, rating } }` : moyenne simple, ou `null`                                |
+| `genres/best-weighted-rated`           | `{ genre: { name, rating } }` : formule pondérée validée, ou `null`                      |
+| `countries/most-represented`           | `{ country: { name, count } }` ou `null`                                                 |
 
 Les routes des films acceptent les paramètres `language`, `page` et `region`. Exemple :
 
